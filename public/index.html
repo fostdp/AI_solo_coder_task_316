@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>手绘头像工坊</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <h1>🎨 手绘头像工坊</h1>
+      <p class="subtitle">上传照片 → 自动描边 → 手指涂色 → 生成头像</p>
+    </header>
+
+    <div class="steps">
+      <div class="step active" data-step="1">
+        <span class="step-number">1</span>
+        <span>上传照片</span>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-number">2</span>
+        <span>智能描边</span>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-number">3</span>
+        <span>创意涂色</span>
+      </div>
+      <div class="step" data-step="4">
+        <span class="step-number">4</span>
+        <span>完成作品</span>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <section id="upload-section" class="section active">
+        <div class="upload-area" id="upload-area">
+          <div class="upload-icon">📷</div>
+          <h3>点击或拖拽上传照片</h3>
+          <p>支持 JPG、PNG 格式，建议使用清晰的人像照片</p>
+          <input type="file" id="photo-input" accept="image/*" hidden>
+          <button class="btn btn-primary" id="upload-btn">选择照片</button>
+        </div>
+        <div id="preview-area" class="preview-area hidden">
+          <img id="preview-img" alt="预览">
+          <div class="preview-actions">
+            <button class="btn btn-secondary" id="reupload-btn">重新上传</button>
+            <button class="btn btn-primary" id="process-btn">开始描边 →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="processing-section" class="section">
+        <div class="processing-container">
+          <div class="loader"></div>
+          <h3>正在智能描边...</h3>
+          <p>使用边缘检测算法提取轮廓</p>
+        </div>
+      </section>
+
+      <section id="draw-section" class="section">
+        <div class="canvas-container">
+          <canvas id="lineart-canvas" class="hidden"></canvas>
+          <canvas id="color-canvas"></canvas>
+          <canvas id="work-canvas" class="hidden"></canvas>
+        </div>
+        
+        <div class="controls">
+          <div class="tool-section">
+            <h4>画笔工具</h4>
+            <div class="tools">
+              <button class="tool-btn active" id="brush-tool" title="画笔">🖌️</button>
+              <button class="tool-btn" id="eraser-tool" title="橡皮擦">🧽</button>
+              <button class="tool-btn" id="fill-tool" title="填充">🪣</button>
+            </div>
+          </div>
+
+          <div class="tool-section">
+            <h4>画笔大小</h4>
+            <div class="size-control">
+              <input type="range" id="brush-size" min="1" max="50" value="15">
+              <span id="brush-size-value">15px</span>
+            </div>
+          </div>
+
+          <div class="tool-section">
+            <h4>调色板</h4>
+            <div class="palette" id="palette"></div>
+            <div class="color-input-wrapper">
+              <input type="color" id="custom-color" value="#FF6B6B">
+              <button class="btn btn-small" id="add-color-btn">+ 添加</button>
+            </div>
+          </div>
+
+          <div class="tool-section">
+            <h4>操作</h4>
+            <div class="actions">
+              <button class="btn btn-secondary" id="undo-btn">↩️ 撤销</button>
+              <button class="btn btn-secondary" id="clear-btn">🗑️ 清除颜色</button>
+              <button class="btn btn-primary" id="finish-btn">✅ 完成</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-section" class="section">
+        <div class="result-container">
+          <h3>🎉 你的手绘头像完成了！</h3>
+          <div class="result-preview">
+            <canvas id="result-canvas"></canvas>
+          </div>
+          
+          <div class="filter-section">
+            <h4>🎭 艺术滤镜</h4>
+            <div class="filter-list" id="filter-list">
+              <button class="filter-btn active" data-filter="original">
+                <span class="filter-icon">📷</span>
+                <span>原图</span>
+              </button>
+              <button class="filter-btn" data-filter="oil">
+                <span class="filter-icon">🖼️</span>
+                <span>油画</span>
+              </button>
+              <button class="filter-btn" data-filter="watercolor">
+                <span class="filter-icon">💧</span>
+                <span>水彩</span>
+              </button>
+              <button class="filter-btn" data-filter="sketch">
+                <span class="filter-icon">✏️</span>
+                <span>素描</span>
+              </button>
+              <button class="filter-btn" data-filter="pixel">
+                <span class="filter-icon">🎮</span>
+                <span>像素</span>
+              </button>
+              <button class="filter-btn" data-filter="vintage">
+                <span class="filter-icon">📺</span>
+                <span>复古</span>
+              </button>
+              <button class="filter-btn" data-filter="neon">
+                <span class="filter-icon">🌈</span>
+                <span>霓虹</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="share-section">
+            <h4>📤 分享到</h4>
+            <div class="share-list" id="share-list">
+              <button class="share-btn" data-share="wechat" title="分享到微信">
+                <span class="share-icon">💬</span>
+                <span>微信</span>
+              </button>
+              <button class="share-btn" data-share="weibo" title="分享到微博">
+                <span class="share-icon">📱</span>
+                <span>微博</span>
+              </button>
+              <button class="share-btn" data-share="twitter" title="分享到Twitter">
+                <span class="share-icon">🐦</span>
+                <span>Twitter</span>
+              </button>
+              <button class="share-btn" data-share="facebook" title="分享到Facebook">
+                <span class="share-icon">📘</span>
+                <span>Facebook</span>
+              </button>
+              <button class="share-btn" data-share="copy" title="复制链接">
+                <span class="share-icon">🔗</span>
+                <span>复制</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="result-actions">
+            <button class="btn btn-secondary" id="continue-edit-btn">✏️ 继续编辑</button>
+            <button class="btn btn-secondary" id="download-btn">💾 下载图片</button>
+            <button class="btn btn-primary" id="save-btn">📦 保存作品</button>
+            <button class="btn btn-secondary" id="new-btn">🔄 新建头像</button>
+          </div>
+        </div>
+      </section>
+      
+      <div id="share-modal" class="modal hidden">
+        <div class="modal-content">
+          <h4>分享到微信</h4>
+          <div class="qrcode-container">
+            <div id="qrcode-canvas" class="qrcode-canvas"></div>
+            <p>请使用微信扫一扫</p>
+          </div>
+          <button class="btn btn-secondary" id="close-share-modal">关闭</button>
+        </div>
+      </div>
+
+      <section id="gallery-section" class="section">
+        <div class="gallery-header">
+          <button class="btn btn-secondary" id="back-to-work">← 返回创作</button>
+          <h3>我的作品集</h3>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-create" data-section="upload-section">
+        <span>✏️</span>
+        <span>创作</span>
+      </button>
+      <button class="nav-btn" id="nav-gallery" data-section="gallery-section">
+        <span>🖼️</span>
+        <span>作品集</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
